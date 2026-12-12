@@ -16,21 +16,24 @@ def store_embeddings(filename):
     with open(filename, "rb") as f:
         file_content = f.read()
 
-    embeddings = embed(filename, file_content)
+    try:
+        embeddings = embed(filename, file_content)
 
-    file_hash = hash(file_content)
-    embed_hash = hash(embeddings)
+        file_hash = hash(file_content)
+        embed_hash = hash(embeddings)
 
-    total_hash = file_hash + embed_hash
-    sig = sign(total_hash)
+        total_hash = file_hash + embed_hash
+        sig = sign(total_hash)
 
-    metadata = total_hash + sig
+        metadata = total_hash + sig
 
-    with open(f"{filename}:vector", "wb") as f:
-        f.write(embeddings)
+        with open(f"{filename}:vector", "wb") as f:
+            f.write(embeddings)
 
-    with open(f"{filename}:meta", "wb") as f:
-        f.write(metadata)
+        with open(f"{filename}:meta", "wb") as f:
+            f.write(metadata)
+    except:
+        pass
     embedding_queue.remove(filename)
 
 
