@@ -57,6 +57,8 @@ def search_vector_archives(prompt, number_of_chunks, litellm_client):
     if not zip_paths:
         raise FileNotFoundError(f"No ZIP archives found in {SHARED}.")
 
+    query_vector = np.asarray(query_vector, dtype=np.float32).reshape(1, -1)
+
     for zip_path in zip_paths:
         zip_content = get_zip(zip_path)
         if zip_content:
@@ -102,7 +104,8 @@ def search_vector_archives(prompt, number_of_chunks, litellm_client):
         key=lambda match: match[0],
         reverse=index_metric == faiss.METRIC_INNER_PRODUCT,
     )
-    return [record for _, record in matches[:number_of_chunks]]
+    x= [record for _, record in matches[:number_of_chunks]]
+    return x
 
 
 def answer(prompt, number_of_chunks=4):
@@ -144,9 +147,9 @@ def answer(prompt, number_of_chunks=4):
         "chunks": unique_sources,
         "answer": answer_text,
     }
-    print("Prompt:", prompt)
-    print("Retrieved chunks:", len(chunks), unique_sources)
-    print("Answer:", answer_text)
+    #print("Prompt:", prompt)
+    #print("Retrieved chunks:", len(chunks), unique_sources)
+    #print("Answer:", answer_text)
     return result
 
 
