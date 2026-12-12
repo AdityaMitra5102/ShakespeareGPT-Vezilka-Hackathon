@@ -71,9 +71,22 @@
     .thumbs img { width: 100%; border-radius: 8px; border: 2px solid transparent; cursor: pointer; opacity: .65; }
     .thumbs img.active { border-color: var(--accent); opacity: 1; }
 
+    .video { background: #0f172a; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .video video { display: block; width: 100%; max-height: 70vh; background: #000; }
+    .video .cap { background: var(--surface); padding: 14px 20px; color: var(--muted); font-size: 14.5px; }
+    h3.sub { font-size: 21px; color: var(--navy); margin: 48px 0 6px; }
+    .shot .cap { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+    .shot .cap .num { color: var(--accent); font-weight: 700; font-size: 13px; letter-spacing: .04em; }
+    .pager { display: flex; gap: 8px; flex-shrink: 0; }
+    .pager button { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 8px; cursor: pointer;
+                    border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .pager button:disabled { opacity: .4; cursor: default; }
+    .thumbs figure { margin: 0; }
+    .thumbs figcaption { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
     .lightbox { position: fixed; inset: 0; background: rgba(15,23,42,.85); display: grid; place-items: center;
                 padding: 24px; z-index: 50; cursor: zoom-out; }
-    .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 12px; }
+    .lightbox img { max-width: 100%; max-height: 82vh; border-radius: 12px; }
+    .lightbox p { color: #e2e8f0; margin: 12px 0 0; text-align: center; font-size: 14.5px; }
 
     footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 14px; }
   </style>
@@ -90,7 +103,7 @@
       { title: "Extract text", text: "PDF, Word, Excel, PowerPoint, images and audio. Scans are OCR'd with paddleocr-v8, speech with Whisper." },
       { title: "Chunk & embed", text: "Text is split into overlapping chunks and embedded with qwen3-embedding-0.6b (512 dims)." },
       { title: "Sign & store", text: "Vectors are saved as a .zip (index.faiss + chunks.jsonl), hashed and signed with ECDSA." },
-      { title: "Ask questions", text: "The RAG pipeline searches the vectors and answers with qwen4, citing the source chunk." },
+      { title: "Ask questions", text: "The RAG pipeline searches only the files the asker may read and answers with qwen4, citing its sources." },
     ];
 
     const TEAM = [
@@ -101,12 +114,25 @@
 
     const STACK = ["Python", "LiteLLM", "qwen3-embedding-0.6b", "qwen4", "paddleocr-v8", "whisper", "FAISS", "ECDSA", "React"];
 
-    // Placeholder screenshots: replace the files in ./screenshots with real captures.
+    const VIDEO = {
+      src: "video/HarshTraditionsCopySomehow_2026-12-12T19_40_05.690Z.webm",
+      text: "Full walkthrough: files land in the shared drive, permissions change, and the desktop app answers only from documents the asker may read.",
+    };
+
+    // Screenshots in demo order (real captures from the hackathon run).
     const SHOTS = [
-      { src: "screenshots/embed.svg", title: "Embedding any file", text: "PowerPoint, an invoice image, Excel and a scanned PDF turned into 512-dimensional chunks." },
-      { src: "screenshots/zip.svg", title: "The .zip output", text: "Each file becomes one zip: the FAISS index plus the chunk text and metadata." },
-      { src: "screenshots/search.svg", title: "Ask in Macedonian", text: "A question is matched against the vectors and answered by qwen4, with its source." },
-      { src: "screenshots/watcher.svg", title: "Watched & signed", text: "New files in the shared drive are embedded automatically and signed." },
+      { src: "screenshots/desktop_ui.png", title: "Desktop app",
+        text: "The ShakespeareGPT desktop app: type a question, press Ask (or Ctrl+Enter), read the answer with its sources." },
+      { src: "screenshots/upload.png", title: "Files in the shared drive",
+        text: "Four Word stories are dropped into the shared folder. The watcher picks them up and embeds them." },
+      { src: "screenshots/person_2_shared.png", title: "Seen by a teammate",
+        text: "A second person opens the same shared_drive on Windows and sees the same documents." },
+      { src: "screenshots/permission_update.png", title: "Changing permissions",
+        text: "File permissions on The_Seedships_First_Garden.docx are edited in Windows security settings." },
+      { src: "screenshots/qna_true.png", title: "Answer with access",
+        text: "\"What animal did Pip find tangled in fishing line?\" A young sea turtle, with details from the story and the source files listed." },
+      { src: "screenshots/qna_without_permission.png", title: "Answer without access",
+        text: "\"What did Ada spot beneath the tray of seeds?\" The Seedship story is not readable by this user, so it is never retrieved: no leak, and it is missing from the sources." },
     ];
     // ---------------------------------------------------------------------------------
 
@@ -131,7 +157,7 @@
             searchable, signed knowledge base, and answers questions about it with VEZILKA's models.
           </p>
           <div className="cta">
-            <a className="btn primary" href="#demos">See the demos</a>
+            <a className="btn primary" href="#demos">Watch the demo</a>
             <a className="btn ghost" href="#about">How it works</a>
           </div>
         </div>
@@ -167,31 +193,70 @@
       const [active, setActive] = useState(0);
       const [zoom, setZoom] = useState(false);
       const shot = SHOTS[active];
+      const go = (d) => setActive((i) => Math.min(SHOTS.length - 1, Math.max(0, i + d)));
+
+      React.useEffect(() => {
+        if (!zoom) return;
+        const onKey = (e) => {
+          if (e.key === "Escape") setZoom(false);
+          if (e.key === "ArrowRight") go(1);
+          if (e.key === "ArrowLeft") go(-1);
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+      }, [zoom]);
+
       return (
         <section id="demos">
           <div className="wrap">
-            <h2>Demo screenshots</h2>
-            <p className="lead">Placeholder captures for now. Click a screenshot to enlarge it.</p>
+            <h2>Demo</h2>
+            <p className="lead">Watch the full run, then step through the screenshots.</p>
+
+            <div className="video">
+              <video controls preload="metadata" playsInline poster="screenshots/desktop_ui.png">
+                <source src={VIDEO.src} type="video/webm" />
+                Your browser cannot play WebM video. <a href={VIDEO.src}>Download the demo</a>.
+              </video>
+              <div className="cap">{VIDEO.text}</div>
+            </div>
+
+            <h3 className="sub" id="screenshots">Screenshots</h3>
+            <p className="lead">Click a screenshot to enlarge it. Use ← → in the enlarged view.</p>
             <div className="tabs">
               {SHOTS.map((s, i) => (
                 <button key={s.src} className={i === active ? "active" : ""} onClick={() => setActive(i)}>
-                  {s.title}
+                  {i + 1}. {s.title}
                 </button>
               ))}
             </div>
             <div className="shot">
               <img src={shot.src} alt={shot.title} onClick={() => setZoom(true)} />
-              <div className="cap"><b>{shot.title}</b><span>{shot.text}</span></div>
+              <div className="cap">
+                <div>
+                  <div className="num">STEP {active + 1} OF {SHOTS.length}</div>
+                  <b>{shot.title}</b><span>{shot.text}</span>
+                </div>
+                <div className="pager">
+                  <button onClick={() => go(-1)} disabled={active === 0}>← Prev</button>
+                  <button onClick={() => go(1)} disabled={active === SHOTS.length - 1}>Next →</button>
+                </div>
+              </div>
             </div>
             <div className="thumbs">
               {SHOTS.map((s, i) => (
-                <img key={s.src} src={s.src} alt={s.title}
-                     className={i === active ? "active" : ""} onClick={() => setActive(i)} />
+                <figure key={s.src}>
+                  <img src={s.src} alt={s.title} loading="lazy"
+                       className={i === active ? "active" : ""} onClick={() => setActive(i)} />
+                  <figcaption>{i + 1}. {s.title}</figcaption>
+                </figure>
               ))}
             </div>
             {zoom && (
               <div className="lightbox" onClick={() => setZoom(false)}>
-                <img src={shot.src} alt={shot.title} />
+                <div>
+                  <img src={shot.src} alt={shot.title} />
+                  <p>{active + 1} / {SHOTS.length} · {shot.title}</p>
+                </div>
               </div>
             )}
           </div>
