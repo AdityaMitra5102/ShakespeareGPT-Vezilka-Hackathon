@@ -22,7 +22,7 @@ def ask(prompt: str) -> Answer:
     #   from rag_pipeline import answer_question
     #   result = answer_question(prompt)
     #   return Answer(text=result["answer"], sources=result["sources"])
-    time.sleep(1.2)  # pretend to think
+    # time.sleep(1.2)  # pretend to think
     result = answer(prompt)
     return Answer(
         text=result["answer"],
