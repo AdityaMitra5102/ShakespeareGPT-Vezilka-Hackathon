@@ -1,7 +1,5 @@
 services:
   web:
-    image: nginx:1.27-alpine
+    build: ./frontend
     cpus: 0.5
     mem_limit: 128m
-    volumes:
-      - ./frontend:/usr/share/nginx/html:ro
