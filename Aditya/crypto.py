@@ -17,9 +17,7 @@ def get_pvt_key():
     except:
         pvt = ec.generate_private_key(ec.SECP256R1())
         with open(filepath, "wb") as f:
-            f.write(pvt.private_bytes(encoding=serialization.Encoding.PEM,
-                                              format=serialization.PrivateFormat.PKCS8,
-                                              encryption_algorithm=serialization.NoEncryption()))
+            f.write(pvt.private_bytes(encoding=serialization.Encoding.PEM, format=serialization.PrivateFormat.PKCS8, encryption_algorithm=serialization.NoEncryption()))
     return pvt
 
 

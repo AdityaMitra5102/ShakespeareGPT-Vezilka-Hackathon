@@ -9,6 +9,8 @@ import numpy as np
 from dotenv import load_dotenv
 from openai import OpenAI
 
+from .signature_check import validate_embeddings
+
 load_dotenv()
 
 EMBEDDING_DIMENSIONS = int(os.getenv("EMBEDDING_DIMENSIONS", "512"))
@@ -35,11 +37,7 @@ def read_jsonl(data):
         return [json.loads(line) for line in text.splitlines() if line.strip()]
 
 def get_zip(filename):
-    try:
-        with open(f"{filename}:vector", "rb") as f:
-            return f.read()
-    except:
-        return None
+    return validate_embeddings(filename)
 
 
 def search_vector_archives(prompt, number_of_chunks, litellm_client):
