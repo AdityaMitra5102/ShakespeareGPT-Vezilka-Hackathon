@@ -1,0 +1,7 @@
+.env
+tests/
+samples/
+vectors/
+amar/NOTES.md
+amar/README.md
+.DS_Store
