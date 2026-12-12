@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="396" viewBox="0 0 960 396">
+  <rect width="960" height="396" rx="14" fill="#0f172a"/>
+  <rect width="960" height="40" rx="14" fill="#1e293b"/><rect y="26" width="960" height="14" fill="#1e293b"/>
+  <circle cx="26" cy="20" r="6" fill="#f87171"/><circle cx="46" cy="20" r="6" fill="#fbbf24"/><circle cx="66" cy="20" r="6" fill="#34d399"/>
+  <text x="480.0" y="25" text-anchor="middle" fill="#94a3b8" font-family="Menlo, monospace" font-size="13">amar — vectors/</text>
+  <g font-family="Menlo, Consolas, monospace" font-size="15">
+    <text x="28" y="70" fill="#34d399">$ python scripts/try_embed.py --out vectors samples/sales.xlsx</text>
+<text x="28" y="96" fill="#e2e8f0">  -&gt; vectors/sales.zip  (5,418 bytes, 3 vectors x 512 dims + 3 chunks)</text>
+<text x="28" y="122" fill="#e2e8f0"></text>
+<text x="28" y="148" fill="#34d399">$ unzip -l vectors/sales.zip</text>
+<text x="28" y="174" fill="#64748b">  Length      Name</text>
+<text x="28" y="200" fill="#7dd3fc">    6189      index.faiss      FAISS IndexFlatIP(512), row i = chunk i</text>
+<text x="28" y="226" fill="#7dd3fc">    3010      chunks.jsonl     {chunk_index, text, metadata}</text>
+<text x="28" y="252" fill="#e2e8f0"></text>
+<text x="28" y="278" fill="#34d399">$ unzip -p vectors/sales.zip chunks.jsonl | head -1</text>
+<text x="28" y="304" fill="#c4b5fd">{&quot;chunk_index&quot;: 0, &quot;text&quot;: &quot;Product | Region | Amount (MKD)\n…&quot;,</text>
+<text x="28" y="330" fill="#c4b5fd"> &quot;metadata&quot;: {&quot;sheet&quot;: &quot;Sales&quot;, &quot;row_start&quot;: 2, &quot;row_end&quot;: 56, …}}</text>
+  </g>
+  <text x="940" y="382" text-anchor="end" fill="#475569" font-family="Menlo, monospace" font-size="11">placeholder screenshot</text>
+</svg>
