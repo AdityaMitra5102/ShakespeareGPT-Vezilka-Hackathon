@@ -24,6 +24,11 @@ import customtkinter as ctk  # noqa: E402
 
 import desktop.backend as backend  # noqa: E402
 
+try:  # works both as `python -m desktop.app` (repo root) and `python app.py` (desktop/)
+    from desktop.markdown_view import MarkdownView  # noqa: E402
+except ImportError:
+    from markdown_view import MarkdownView  # noqa: E402
+
 ACCENT = ("#b91c1c", "#dc2626")
 ACCENT_HOVER = ("#991b1b", "#b91c1c")
 MUTED = ("#64748b", "#94a3b8")
@@ -122,6 +127,8 @@ class App(ctk.CTk):
         self.answer = ctk.CTkTextbox(card, wrap="word", font=ctk.CTkFont(size=15), fg_color="transparent",
                                      border_width=0, activate_scrollbars=True)
         self.answer.grid(row=1, column=0, sticky="nsew", padx=12)
+        self.markdown = MarkdownView(self.answer._textbox)  # renders into CTkTextbox's inner tk.Text
+        self._last_markdown: str | None = None
         self._set_answer("Your answer will appear here.", muted=True)
 
         self.sources = ctk.CTkLabel(card, text="", text_color=MUTED, font=ctk.CTkFont(size=12),
@@ -151,6 +158,8 @@ class App(ctk.CTk):
     # -- actions ----------------------------------------------------------------------------
     def _set_theme(self, value):
         ctk.set_appearance_mode(value.lower())
+        if self._last_markdown is not None:  # re-colour the rendered answer for the new theme
+            self.after(50, self._render_answer, self._last_markdown)
 
     def _on_send_key(self, _event):
         self._send()
@@ -188,7 +197,7 @@ class App(ctk.CTk):
 
     def _show_result(self, result: backend.Answer, started: float):
         self._set_busy(False)
-        self._set_answer(result.text)
+        self._render_answer(result.text)
         self.sources.configure(text=("Sources: " + " · ".join(result.sources)) if result.sources else "")
         self.copy_btn.configure(state="normal")
         self.status.configure(text=f"Answered in {time.perf_counter() - started:.1f} s", text_color=MUTED)
@@ -211,7 +220,17 @@ class App(ctk.CTk):
             self.progress.stop()
             self.progress.grid_remove()
 
+    def _render_answer(self, markdown: str):
+        self._last_markdown = markdown
+        self.answer.configure(state="normal", text_color=("#0f172a", "#e2e8f0"))
+        self.markdown.apply_theme(dark=ctk.get_appearance_mode() == "Dark")
+        self.markdown.render(markdown)
+        self.answer.configure(state="disabled")
+        self.answer.yview_moveto(0)
+
     def _set_answer(self, text: str, muted=False, error=False):
+        """Plain (non-markdown) text: placeholders, 'Thinking…', errors."""
+        self._last_markdown = None
         self.answer.configure(state="normal")
         self.answer.delete("1.0", "end")
         self.answer.insert("1.0", text)
