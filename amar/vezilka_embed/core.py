@@ -34,6 +34,11 @@ def _read_content(content: Content) -> bytes:
     raise TypeError(f"content must be bytes, str or a binary stream, not {type(content).__name__}")
 
 
+def _basename(filename: str) -> str:
+    """'samples/report.pdf' or 'C:\\docs\\report.pdf' -> 'report.pdf'."""
+    return filename.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1] or filename
+
+
 def _extension(filename: str) -> str:
     return os.path.splitext(filename)[1].lower().lstrip(".")
 
@@ -54,6 +59,7 @@ class Embedder:
     # -- extraction -----------------------------------------------------------
     def extract(self, filename: str, data: bytes) -> tuple[str, list[Segment]]:
         """Return (source_type, segments) for the file. No embedding happens here."""
+        filename = _basename(filename)
         ext = _extension(filename)
         ctx = ExtractContext(filename=filename, settings=self.settings, get_services=lambda: self.client)
 
@@ -88,6 +94,7 @@ class Embedder:
         Returns one ``EmbeddingResult`` per chunk (empty list if the file has no
         text). ``metadata`` is copied into every result's metadata.
         """
+        filename = _basename(filename)  # metadata keeps only the name, never the path
         data = _read_content(content)
         if not data:
             return []
