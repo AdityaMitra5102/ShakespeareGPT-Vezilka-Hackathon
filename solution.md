@@ -46,3 +46,11 @@ The server first creates the network share and publishes its certificate as a re
 
 The client on receiving a query, traverses through the network share, validates the signatures on the files and vector stores and uses them only if the validation matches. It takes the top 4 similar chunks from all the files to answer the user queries.
 
+# Link:
+
+https://adityamitra5102.github.io/ShakespeareGPT-Vezilka-Hackathon/
+
+# Future scope:
+
+- Adding support for other platforms like MacOS and Linux
+- If big files are updated, we should embed only the updated portion instead of re-embedding the whole file. This will be achieved by a chunk-wise integrity check.
