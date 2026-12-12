@@ -1,14 +1,14 @@
 from pathlib import Path
 
-from .rag_pipeline import SHARED
-
 from datetime import datetime, timezone
 
 from cryptography import x509
 
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
-
+from pathlib import Path
+import traceback
+SHARED = Path("Z:/")
 
 def validate_cert_get_pubkey(cert_pem):
     cert = x509.load_pem_x509_certificate(cert_pem)
@@ -37,6 +37,11 @@ def validate_signature(data, sig):
     pub_key = get_pub()
     pub_key.verify(sig, data, ec.ECDSA(hashes.SHA256()))
 
+def hash(data):
+    digest = hashes.Hash(hashes.SHA256())
+    digest.update(data)
+    return digest.finalize()
+
 def validate_embeddings_err(filename):
     with open(f"{filename}:meta", "rb") as f:
         metadata = f.read()
@@ -56,5 +61,6 @@ def validate_embeddings(filename):
     try:
         return validate_embeddings_err(filename)
     except:
+        traceback.print_exc()
         print(f"{filename} might have been tampered. Not using.")
         return None

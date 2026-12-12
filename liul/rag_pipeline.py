@@ -9,7 +9,7 @@ import numpy as np
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from .signature_check import validate_embeddings
+from signature_check import validate_embeddings, SHARED
 
 load_dotenv()
 
@@ -25,7 +25,6 @@ LITELLM_BASE_URL = os.getenv(
 )
 QWEN_MODEL = os.getenv("QWEN_MODEL", "qwen4-9")
 
-SHARED = Path("Z:")
 
 
 def read_jsonl(data):
