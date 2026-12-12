@@ -21,7 +21,9 @@ log = logging.getLogger(__name__)
 Content = Union[bytes, bytearray, memoryview, str, BinaryIO]
 
 # Qwen3-Embedding is instruction-aware: queries get a task prefix, documents don't.
-DEFAULT_QUERY_INSTRUCTION = "Given a search query, retrieve relevant passages that answer the query"
+DEFAULT_QUERY_INSTRUCTION = (
+    "Given a search query, retrieve relevant passages that answer the query"
+)
 
 
 def _read_content(content: Content) -> bytes:
@@ -32,7 +34,9 @@ def _read_content(content: Content) -> bytes:
     if hasattr(content, "read"):
         data = content.read()
         return data.encode("utf-8") if isinstance(data, str) else bytes(data)
-    raise TypeError(f"content must be bytes, str or a binary stream, not {type(content).__name__}")
+    raise TypeError(
+        f"content must be bytes, str or a binary stream, not {type(content).__name__}"
+    )
 
 
 def _basename(filename: str) -> str:
@@ -62,7 +66,9 @@ class Embedder:
         """Return (source_type, segments) for the file. No embedding happens here."""
         filename = _basename(filename)
         ext = _extension(filename)
-        ctx = ExtractContext(filename=filename, settings=self.settings, get_services=lambda: self.client)
+        ctx = ExtractContext(
+            filename=filename, settings=self.settings, get_services=lambda: self.client
+        )
 
         if ext in REGISTRY:
             source_type, extractor = REGISTRY[ext]
@@ -106,12 +112,20 @@ class Embedder:
         pending: list[tuple[str, dict[str, Any]]] = []
         for seg_idx, seg in enumerate(segments):
             for ch in chunk_text(seg.text, s.chunk_size, s.chunk_overlap):
-                pending.append((ch.text, {**seg.metadata, "segment_index": seg_idx,
-                                          "char_start": ch.start, "char_end": ch.end}))
+                pending.append(
+                    (
+                        ch.text,
+                        {
+                            **seg.metadata,
+                            "segment_index": seg_idx,
+                            "char_start": ch.start,
+                            "char_end": ch.end,
+                        },
+                    )
+                )
         if not pending:
             log.warning("%s: no text extracted, nothing to embed", filename)
             return []
-
 
         vectors = self.client.embed_texts([t for t, _ in tqdm(pending)])
 
@@ -140,7 +154,9 @@ class Embedder:
 
         return to_vector_bytes(self.embed(filename, content))
 
-    def embed_query(self, query: str, instruction: str = DEFAULT_QUERY_INSTRUCTION) -> list[float]:
+    def embed_query(
+        self, query: str, instruction: str = DEFAULT_QUERY_INSTRUCTION
+    ) -> list[float]:
         """Embed a search query (with Qwen3-Embedding's instruction prefix)."""
         text = f"Instruct: {instruction}\nQuery: {query}" if instruction else query
         return self.client.embed_texts([text])[0]
@@ -156,7 +172,9 @@ def _get_default() -> Embedder:
     return _default
 
 
-def embed(filename: str, content: Content, metadata: dict[str, Any] | None = None) -> list[EmbeddingResult]:
+def embed(
+    filename: str, content: Content, metadata: dict[str, Any] | None = None
+) -> list[EmbeddingResult]:
     """Embed a file. ``content`` is bytes, str, or a binary stream (e.g. ``open(f, 'rb')``)."""
     return _get_default().embed(filename, content, metadata)
 
@@ -166,6 +184,8 @@ def embed_to_vector(filename: str, content: Content) -> bytes:
     return _get_default().embed_to_vector(filename, content)
 
 
-def embed_query(query: str, instruction: str = DEFAULT_QUERY_INSTRUCTION) -> list[float]:
+def embed_query(
+    query: str, instruction: str = DEFAULT_QUERY_INSTRUCTION
+) -> list[float]:
     """Embed a search query to compare against ``embed()`` results."""
     return _get_default().embed_query(query, instruction)

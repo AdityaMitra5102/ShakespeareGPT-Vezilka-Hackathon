@@ -19,7 +19,10 @@ log = logging.getLogger(__name__)
 
 
 def _has_images(page) -> bool:
-    return any(True for _ in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_IMAGE], max_depth=2))
+    return any(
+        True
+        for _ in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_IMAGE], max_depth=2)
+    )
 
 
 def extract_pdf(data: bytes, ctx: ExtractContext) -> list[Segment]:
@@ -36,12 +39,16 @@ def extract_pdf(data: bytes, ctx: ExtractContext) -> list[Segment]:
             page = pdf[i]
             try:
                 textpage = page.get_textpage()
-                text = textpage.get_text_range().replace("\r\n", "\n").replace("\r", "\n")
+                text = (
+                    textpage.get_text_range().replace("\r\n", "\n").replace("\r", "\n")
+                )
                 textpage.close()
                 meta = {"page": i + 1, "total_pages": total, "extractor": "pdf-text"}
 
                 if len(text.strip()) < s.pdf_min_text_chars and _has_images(page):
-                    log.info("%s page %d has no text layer; running OCR", ctx.filename, i + 1)
+                    log.info(
+                        "%s page %d has no text layer; running OCR", ctx.filename, i + 1
+                    )
                     bitmap = page.render(scale=s.pdf_render_scale)
                     payload, mime = prepare_for_ocr(bitmap.to_pil(), s.max_image_side)
                     text = ctx.services.ocr_image(payload, mime)

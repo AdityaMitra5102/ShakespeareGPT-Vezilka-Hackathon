@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 
 from liul.rag_pipeline import answer
 
+
 @dataclass
 class Answer:
     text: str

@@ -26,7 +26,6 @@ LITELLM_BASE_URL = os.getenv(
 QWEN_MODEL = os.getenv("QWEN_MODEL", "qwen4-9")
 
 
-
 def read_jsonl(data):
     text = data.decode("utf-8")
     try:
@@ -34,6 +33,7 @@ def read_jsonl(data):
         return records if isinstance(records, list) else [records]
     except json.JSONDecodeError:
         return [json.loads(line) for line in text.splitlines() if line.strip()]
+
 
 def get_zip(filename):
     return validate_embeddings(filename)
@@ -54,7 +54,6 @@ def search_vector_archives(prompt, number_of_chunks, litellm_client):
     index_metric = None
     zip_paths = sorted(SHARED.glob("*.*"))
 
-
     if not zip_paths:
         raise FileNotFoundError(f"No ZIP archives found in {SHARED}.")
 
@@ -72,7 +71,9 @@ def search_vector_archives(prompt, number_of_chunks, litellm_client):
                 index_data = archive.read(index_name)
                 records = read_jsonl(archive.read(jsonl_name))
 
-            vector_index = faiss.deserialize_index(np.frombuffer(index_data, dtype=np.uint8))
+            vector_index = faiss.deserialize_index(
+                np.frombuffer(index_data, dtype=np.uint8)
+            )
             if vector_index.d != EMBEDDING_DIMENSIONS:
                 raise ValueError(
                     f"FAISS index in {zip_path.name} has {vector_index.d} dimensions; "
@@ -84,15 +85,18 @@ def search_vector_archives(prompt, number_of_chunks, litellm_client):
                 raise ValueError("All FAISS indexes must use the same distance metric.")
 
             query_vector = np.asarray(query_vector, dtype=np.float32).reshape(1, -1)
-        
 
-            records_by_chunk = {int(record["chunk_index"]): record for record in records}
+            records_by_chunk = {
+                int(record["chunk_index"]): record for record in records
+            }
             result_count = min(number_of_chunks, vector_index.ntotal)
             distances, indices = vector_index.search(query_vector, result_count)
 
             for distance, chunk_index in zip(distances[0], indices[0]):
                 if chunk_index != -1:
-                    matches.append((float(distance), records_by_chunk[int(chunk_index)]))
+                    matches.append(
+                        (float(distance), records_by_chunk[int(chunk_index)])
+                    )
 
     matches.sort(
         key=lambda match: match[0],

@@ -4,6 +4,7 @@ import time
 
 embedding_queue = []
 
+
 def store_embeddings(filename):
     global embedding_queue
     if validate_embeddings(filename):
@@ -20,10 +21,10 @@ def store_embeddings(filename):
     file_hash = hash(file_content)
     embed_hash = hash(embeddings)
 
-    total_hash = file_hash+embed_hash
+    total_hash = file_hash + embed_hash
     sig = sign(total_hash)
 
-    metadata = total_hash+sig
+    metadata = total_hash + sig
 
     with open(f"{filename}:vector", "wb") as f:
         f.write(embeddings)
@@ -32,17 +33,19 @@ def store_embeddings(filename):
         f.write(metadata)
     embedding_queue.remove(filename)
 
+
 def validate_embeddings_err(filename):
     with open(f"{filename}:meta", "rb") as f:
         metadata = f.read()
     file_hash = metadata[:32]
-    embed_hash = metadata[32: 64]
+    embed_hash = metadata[32:64]
     sig = metadata[64:]
-    validate_signature(file_hash+embed_hash, sig)
+    validate_signature(file_hash + embed_hash, sig)
     with open(filename, "rb") as f:
         assert hash(f.read()) == file_hash
     with open(f"{filename}:vector", "rb") as f:
         assert hash(f.read()) == embed_hash
+
 
 def validate_embeddings(filename):
     try:

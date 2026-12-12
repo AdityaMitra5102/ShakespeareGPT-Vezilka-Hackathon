@@ -19,7 +19,9 @@ class Chunk:
     end: int
 
 
-def _split(text: str, start: int, end: int, size: int, seps: tuple[str, ...]) -> list[tuple[int, int]]:
+def _split(
+    text: str, start: int, end: int, size: int, seps: tuple[str, ...]
+) -> list[tuple[int, int]]:
     if end - start <= size:
         return [(start, end)]
     for i, sep in enumerate(seps):
@@ -33,9 +35,13 @@ def _split(text: str, start: int, end: int, size: int, seps: tuple[str, ...]) ->
             pos = nxt
         out: list[tuple[int, int]] = []
         for s, e in pieces:
-            out.extend(_split(text, s, e, size, seps[i + 1 :]) if e - s > size else [(s, e)])
+            out.extend(
+                _split(text, s, e, size, seps[i + 1 :]) if e - s > size else [(s, e)]
+            )
         return out
-    return [(s, min(s + size, end)) for s in range(start, end, size)]  # no separator: hard cut
+    return [
+        (s, min(s + size, end)) for s in range(start, end, size)
+    ]  # no separator: hard cut
 
 
 def chunk_text(text: str, size: int = 1500, overlap: int = 200) -> list[Chunk]:

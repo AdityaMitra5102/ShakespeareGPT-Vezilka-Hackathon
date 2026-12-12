@@ -42,8 +42,27 @@ def extract_plain(data: bytes, ctx: ExtractContext) -> list[Segment]:
 
 class _HTMLText(HTMLParser):
     _SKIP = {"script", "style", "noscript", "template"}
-    _BLOCK = {"p", "div", "br", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6",
-              "section", "article", "table", "ul", "ol", "header", "footer", "pre"}
+    _BLOCK = {
+        "p",
+        "div",
+        "br",
+        "li",
+        "tr",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "section",
+        "article",
+        "table",
+        "ul",
+        "ol",
+        "header",
+        "footer",
+        "pre",
+    }
 
     def __init__(self):
         super().__init__()
@@ -92,7 +111,11 @@ def extract_delimited(data: bytes, ctx: ExtractContext) -> list[Segment]:
             delimiter = ","
     rows = [
         (i, [c.strip() for c in row])
-        for i, row in enumerate(csv.reader(io.StringIO(text), delimiter=delimiter), start=1)
+        for i, row in enumerate(
+            csv.reader(io.StringIO(text), delimiter=delimiter), start=1
+        )
         if any(c.strip() for c in row)
     ]
-    return rows_to_segments(rows, ctx.settings.chunk_size, base_meta={"extractor": "csv"})
+    return rows_to_segments(
+        rows, ctx.settings.chunk_size, base_meta={"extractor": "csv"}
+    )
