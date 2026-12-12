@@ -22,7 +22,7 @@ for _var, _pattern in (("TCL_LIBRARY", "tcl[0-9]*.[0-9]*"), ("TK_LIBRARY", "tk[0
 
 import customtkinter as ctk  # noqa: E402
 
-import backend  # noqa: E402
+import desktop.backend as backend  # noqa: E402
 
 ACCENT = ("#b91c1c", "#dc2626")
 ACCENT_HOVER = ("#991b1b", "#b91c1c")

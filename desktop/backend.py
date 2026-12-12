@@ -9,6 +9,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 
+from liul.rag_pipeline import answer
 
 @dataclass
 class Answer:
@@ -22,12 +23,8 @@ def ask(prompt: str) -> Answer:
     #   result = answer_question(prompt)
     #   return Answer(text=result["answer"], sources=result["sources"])
     time.sleep(1.2)  # pretend to think
+    result = answer(prompt)
     return Answer(
-        text=(
-            "This is a placeholder answer.\n\n"
-            f"You asked: “{prompt}”\n\n"
-            "Once backend.ask() is connected to the RAG pipeline, the answer from "
-            "qwen4 will appear here."
-        ),
-        sources=["notes.txt (chunk 0)", "report.docx (chunk 0)"],
+        text=result["answer"],
+        sources=result["chunks"],
     )

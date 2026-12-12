@@ -9,7 +9,7 @@ import numpy as np
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from signature_check import validate_embeddings, SHARED
+from .signature_check import validate_embeddings, SHARED
 
 load_dotenv()
 
@@ -108,6 +108,9 @@ def answer(prompt, number_of_chunks=4):
     )
     documents = search_vector_archives(prompt, number_of_chunks, litellm_client)
     chunks = [document["text"] for document in documents]
+    chunk_source = [document["metadata"]["filename"] for document in documents]
+    unique_sources = list(dict.fromkeys(chunk_source))
+
     context = "\n\n".join(
         f"Source: {document.get('metadata', {})}\n{document['text']}"
         for document in documents
@@ -134,11 +137,11 @@ def answer(prompt, number_of_chunks=4):
 
     result = {
         "prompt": prompt,
-        "chunks": chunks,
+        "chunks": unique_sources,
         "answer": answer_text,
     }
     print("Prompt:", prompt)
-    print("Retrieved chunks:", len(chunks))
+    print("Retrieved chunks:", len(chunks), unique_sources)
     print("Answer:", answer_text)
     return result
 
