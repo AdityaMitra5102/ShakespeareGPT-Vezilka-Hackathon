@@ -7,6 +7,7 @@ import io
 import logging
 import os
 from typing import Any, BinaryIO, Union
+from tqdm import tqdm
 
 from .chunking import chunk_text
 from .client import VezilkaClient
@@ -111,7 +112,8 @@ class Embedder:
             log.warning("%s: no text extracted, nothing to embed", filename)
             return []
 
-        vectors = self.client.embed_texts([t for t, _ in pending])
+
+        vectors = self.client.embed_texts([t for t, _ in tqdm(pending)])
 
         base = {
             **(metadata or {}),
