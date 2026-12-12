@@ -37,8 +37,9 @@ def create_share(name = "shared", grant = "Everyone,CHANGE"):
     except:
         print(f"Either it is already shared or share {folder_path} manually")
     cert_dir = get_cert_dir_path()
-    perms(cert_dir, DENY, f"{NETWORK}:(WD,AD,DC)")
-    perms(cert_dir, DENY, f"{NETWORK}:(OI)(IO)(WD,AD,WEA,WA,D,WDAC,WO)")
-    perms(cert_dir, DENY, f"{NETWORK}:(CI)(IO)(WD,AD,DC)")
     perms(cert_dir, ALLOW, f"{OWNER}:(OI)(CI)(RC)")
     perms(cert_dir, ALLOW, f"{EVERYONE}:(OI)(CI)(RX)")
+    subprocess.run(["icacls", str(cert_dir), "/remove:d", NETWORK], check=True)
+    perms(cert_dir, DENY, f"{NETWORK}:(WD,AD,DC)")
+    perms(cert_dir, DENY, f"{NETWORK}:(OI)(IO)(WD,AD)")
+    perms(cert_dir, DENY, f"{NETWORK}:(CI)(IO)(WD,AD,DC)")
