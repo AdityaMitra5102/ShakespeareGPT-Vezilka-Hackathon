@@ -61,6 +61,6 @@ def validate_embeddings(filename):
     try:
         return validate_embeddings_err(filename)
     except:
-        traceback.print_exc()
+        #traceback.print_exc()
         print(f"{filename} might have been tampered. Not using.")
         return None
