@@ -5,3 +5,8 @@ vectors/
 amar/NOTES.md
 amar/README.md
 .DS_Store
+.env.*
+!.env.example
+.venv/
+__pycache__/
+vectors/
