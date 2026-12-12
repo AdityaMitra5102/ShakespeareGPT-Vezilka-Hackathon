@@ -5,12 +5,13 @@ FOLDER = "shared_drive"
 
 NETWORK = "*S-1-5-2"
 OWNER = "*S-1-3-4"
+EVERYONE = "*S-1-1-0"
 
 DENY = "/deny"
 ALLOW = "/grant"
 
 def perms(path, *args):
-    subprocess.run(["icacls", str(path.resolve()), *args], check=True)
+    subprocess.run(["icacls", path, *args], check=True)
 
 def get_abs_path():
     Path(FOLDER).mkdir(parents=True, exist_ok=True)
@@ -29,10 +30,15 @@ def get_pvt_path():
     perms(path, DENY, f"{NETWORK}:(OI)(CI)(F)", "/T")
     return str(path.resolve())
 
-
-def create_share(name = "shared", grant = "Everyone,READ"):
+def create_share(name = "shared", grant = "Everyone,CHANGE"):
     folder_path = get_abs_path()
-    subprocess.run(["net", "share", f"{name}={folder_path}", f"/GRANT:{grant}"], check=True)
+    try:
+        r=subprocess.run(["net", "share", f"{name}={folder_path}", f"/GRANT:{grant}"], check=True)
+    except:
+        print(f"Either it is already shared or share {folder_path} manually")
     cert_dir = get_cert_dir_path()
-    perms(cert_dir, DENY, f"{NETWORK}:(OI)(CI)(W,D,DC,WDAC,WO)")
-    perms(cert_dir, ALLOW, f"(OWNER):(OI)(CI)(RC)")
+    perms(cert_dir, DENY, f"{NETWORK}:(WD,AD,DC)")
+    perms(cert_dir, DENY, f"{NETWORK}:(OI)(IO)(WD,AD,WEA,WA,D,WDAC,WO)")
+    perms(cert_dir, DENY, f"{NETWORK}:(CI)(IO)(WD,AD,DC)")
+    perms(cert_dir, ALLOW, f"{OWNER}:(OI)(CI)(RC)")
+    perms(cert_dir, ALLOW, f"{EVERYONE}:(OI)(CI)(RX)")

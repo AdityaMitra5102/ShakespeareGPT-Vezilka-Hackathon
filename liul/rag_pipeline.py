@@ -23,6 +23,8 @@ LITELLM_BASE_URL = os.getenv(
 )
 QWEN_MODEL = os.getenv("QWEN_MODEL", "qwen4-9")
 
+SHARED = "Z:"
+
 
 def read_jsonl(data):
     text = data.decode("utf-8")
@@ -31,6 +33,13 @@ def read_jsonl(data):
         return records if isinstance(records, list) else [records]
     except json.JSONDecodeError:
         return [json.loads(line) for line in text.splitlines() if line.strip()]
+
+def get_zip(filename):
+    try:
+        with open(f"{filename}:vector", "rb") as f:
+            return f.read()
+    except:
+        return None
 
 
 def search_vector_archives(prompt, number_of_chunks, litellm_client):
@@ -47,22 +56,24 @@ def search_vector_archives(prompt, number_of_chunks, litellm_client):
     query_vector = np.asarray(query_vector, dtype=np.float32).reshape(1, -1)
     matches = []
     index_metric = None
-    zip_paths = sorted(VECTORS_FOLDER.glob("*.zip"))
+    zip_paths = sorted(VECTORS_FOLDER.glob("*.*"))
 
     if not zip_paths:
         raise FileNotFoundError(f"No ZIP archives found in {VECTORS_FOLDER}.")
 
     for zip_path in zip_paths:
-        with zipfile.ZipFile(io.BytesIO(zip_path.read_bytes())) as archive:
-            members = archive.namelist()
-            index_name = next(
-                name
-                for name in members
-                if name.replace("\\", "/").rsplit("/", 1)[-1] == "index.faiss"
-            )
-            jsonl_name = next(name for name in members if name.endswith(".jsonl"))
-            index_data = archive.read(index_name)
-            records = read_jsonl(archive.read(jsonl_name))
+        zip_content = get_zip(zip_path)
+        if zip_content:
+            with zipfile.ZipFile(io.BytesIO(zip_content)) as archive:
+                members = archive.namelist()
+                index_name = next(
+                    name
+                    for name in members
+                    if name.replace("\\", "/").rsplit("/", 1)[-1] == "index.faiss"
+                )
+                jsonl_name = next(name for name in members if name.endswith(".jsonl"))
+                index_data = archive.read(index_name)
+                records = read_jsonl(archive.read(jsonl_name))
 
         vector_index = faiss.deserialize_index(np.frombuffer(index_data, dtype=np.uint8))
         if vector_index.d != EMBEDDING_DIMENSIONS:

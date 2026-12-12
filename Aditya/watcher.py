@@ -2,7 +2,9 @@ import os
 import time
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
-from ads import store_embeddings
+import threading
+from .ads import store_embeddings
+from .share import get_abs_path
 
 class ChangeHandler(FileSystemEventHandler):
     def __init__(self, callback, debounce=0.5):
@@ -36,6 +38,7 @@ def watch(folder, callback, debounce=0.5):
     observer = Observer()
     observer.schedule(ChangeHandler(callback, debounce), folder, recursive=True)
     observer.start()
+    print("Started watcher")
     try:
         while True:
             time.sleep(1)
@@ -43,5 +46,10 @@ def watch(folder, callback, debounce=0.5):
         observer.stop()
     observer.join()
 
-def callback(filename):
-    store_embeddings(filename)
+def func_callback(filename):
+    threading.Thread(target=store_embeddings, args=(filename,)).start()
+
+def start_watch():
+    folder = get_abs_path()
+    callback = func_callback
+    watch(folder=folder, callback=callback)

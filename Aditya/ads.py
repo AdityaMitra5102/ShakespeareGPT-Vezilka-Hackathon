@@ -1,5 +1,5 @@
-from embedder import embed
-from crypto import sign, hash, validate_signature
+from .embedder import embed
+from .crypto import sign, hash, validate_signature
 
 def store_embeddings(filename):
     if validate_embeddings(filename):

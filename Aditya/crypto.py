@@ -6,19 +6,21 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from pathlib import Path
 
-from share import get_pvt_path, get_cert_dir_path
+from .share import get_pvt_path, get_cert_dir_path
 
 def get_pvt_key():
     filepath = Path(get_pvt_path()) / "pvt.pem"
     try:
         with open(filepath, "rb") as f:
             pvt = serialization.load_pem_private_key(f.read(), password=None)
+            print("Existing key read")
     except:
         pvt = ec.generate_private_key(ec.SECP256R1())
         with open(filepath, "wb") as f:
             f.write(pvt.private_bytes(encoding=serialization.Encoding.PEM,
-                                              format=serialization.PrivateFormat.PEM,
+                                              format=serialization.PrivateFormat.PKCS8,
                                               encryption_algorithm=serialization.NoEncryption()))
+    return pvt
 
 
 
