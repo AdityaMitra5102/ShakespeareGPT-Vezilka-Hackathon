@@ -27,7 +27,9 @@ def rows_to_segments(
     header = _line(header_cells)
     body = rows[1:]
     if not body:
-        return [Segment(header, {**base_meta, "row_start": header_no, "row_end": header_no})]
+        return [
+            Segment(header, {**base_meta, "row_start": header_no, "row_end": header_no})
+        ]
 
     segments: list[Segment] = []
     lines: list[str] = []

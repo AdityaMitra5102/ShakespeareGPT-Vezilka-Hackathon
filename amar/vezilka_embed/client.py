@@ -69,7 +69,9 @@ class VezilkaClient:
             "document": {"type": "image_url", "image_url": f"data:{mime};base64,{b64}"},
         }
         with _lock_for(model):
-            payload = self._openai.post("/ocr", body=body, cast_to=object)  # parsed JSON
+            payload = self._openai.post(
+                "/ocr", body=body, cast_to=object
+            )  # parsed JSON
         if not isinstance(payload, dict):
             raise VezilkaEmbedError(f"unexpected OCR response: {str(payload)[:200]}")
         pages = payload.get("pages") or []

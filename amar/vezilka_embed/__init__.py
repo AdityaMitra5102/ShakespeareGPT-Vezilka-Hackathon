@@ -1,16 +1,16 @@
 """vezilka_embed: turn any file into chunked embeddings via the VEZILKA LiteLLM endpoint.
 
-    from vezilka_embed import embed
+from vezilka_embed import embed
 
-    with open("report.pdf", "rb") as f:
-        results = embed("report.pdf", f)
-    for r in results:
-        print(r.chunk_index, r.metadata["page"], len(r.vector))
+with open("report.pdf", "rb") as f:
+    results = embed("report.pdf", f)
+for r in results:
+    print(r.chunk_index, r.metadata["page"], len(r.vector))
 
-    # .zip bytes with index.faiss + chunks.jsonl
-    from vezilka_embed import embed_to_vector, from_vector_bytes
-    data = embed_to_vector("report.pdf", open("report.pdf", "rb"))
-    bundle = from_vector_bytes(data)   # bundle.index, bundle.chunks, bundle.search(q)
+# .zip bytes with index.faiss + chunks.jsonl
+from vezilka_embed import embed_to_vector, from_vector_bytes
+data = embed_to_vector("report.pdf", open("report.pdf", "rb"))
+bundle = from_vector_bytes(data)   # bundle.index, bundle.chunks, bundle.search(q)
 """
 
 from .chunking import chunk_text

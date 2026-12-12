@@ -23,7 +23,9 @@ def _open_error(kind: str, ctx: ExtractContext, exc: Exception) -> ExtractionErr
     return ExtractionError(f"cannot open {kind} file {ctx.filename!r}: {exc}")
 
 
-def _ocr_pictures(blobs: list[bytes], ctx: ExtractContext, base_meta: dict) -> list[Segment]:
+def _ocr_pictures(
+    blobs: list[bytes], ctx: ExtractContext, base_meta: dict
+) -> list[Segment]:
     segments = []
     for n, blob in enumerate(blobs, start=1):
         try:
@@ -33,7 +35,14 @@ def _ocr_pictures(blobs: list[bytes], ctx: ExtractContext, base_meta: dict) -> l
             continue
         if text.strip():
             segments.append(
-                Segment(text, {**base_meta, "extractor": ctx.settings.ocr_model, "image_index": n})
+                Segment(
+                    text,
+                    {
+                        **base_meta,
+                        "extractor": ctx.settings.ocr_model,
+                        "image_index": n,
+                    },
+                )
             )
     return segments
 
@@ -119,13 +128,19 @@ def extract_pptx(data: bytes, ctx: ExtractContext) -> list[Segment]:
         pictures: list[bytes] = []
         parts = list(shape_texts(slide.shapes, pictures))
         if slide.has_notes_slide:
-            notes = slide.notes_slide.notes_text_frame.text.strip() if slide.notes_slide.notes_text_frame else ""
+            notes = (
+                slide.notes_slide.notes_text_frame.text.strip()
+                if slide.notes_slide.notes_text_frame
+                else ""
+            )
             if notes:
                 parts.append(f"Notes: {notes}")
         meta = {"slide": idx, "total_slides": total, "extractor": "pptx"}
         segments.append(Segment("\n\n".join(parts), meta))
         if ctx.settings.ocr_embedded_images and pictures:
-            segments += _ocr_pictures(pictures, ctx, {"slide": idx, "total_slides": total})
+            segments += _ocr_pictures(
+                pictures, ctx, {"slide": idx, "total_slides": total}
+            )
     return segments
 
 
@@ -134,7 +149,11 @@ def _cell_str(value) -> str:
     if value is None:
         return ""
     if isinstance(value, datetime):
-        return value.isoformat(sep=" ", timespec="minutes") if value.time() != time() else value.date().isoformat()
+        return (
+            value.isoformat(sep=" ", timespec="minutes")
+            if value.time() != time()
+            else value.date().isoformat()
+        )
     if isinstance(value, (date, time)):
         return value.isoformat()
     if isinstance(value, float) and value.is_integer():
@@ -161,7 +180,9 @@ def extract_xlsx(data: bytes, ctx: ExtractContext) -> list[Segment]:
                 if any(cells):
                     rows.append((row_no, cells))
             segments += rows_to_segments(
-                rows, ctx.settings.chunk_size, base_meta={"sheet": ws.title, "extractor": "xlsx"}
+                rows,
+                ctx.settings.chunk_size,
+                base_meta={"sheet": ws.title, "extractor": "xlsx"},
             )
     finally:
         wb.close()

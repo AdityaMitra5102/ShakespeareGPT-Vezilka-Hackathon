@@ -6,6 +6,7 @@ import threading
 from .ads import store_embeddings
 from .share import get_abs_path
 
+
 class ChangeHandler(FileSystemEventHandler):
     def __init__(self, callback, debounce=0.5):
         self.callback = callback
@@ -46,8 +47,10 @@ def watch(folder, callback, debounce=0.5):
         observer.stop()
     observer.join()
 
+
 def func_callback(filename):
     threading.Thread(target=store_embeddings, args=(filename,)).start()
+
 
 def start_watch():
     folder = get_abs_path()

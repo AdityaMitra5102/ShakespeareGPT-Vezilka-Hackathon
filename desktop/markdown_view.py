@@ -13,7 +13,13 @@ import tkinter as tk
 import tkinter.font as tkfont
 import webbrowser
 
-MONO = "Menlo" if sys.platform == "darwin" else "Consolas" if sys.platform == "win32" else "DejaVu Sans Mono"
+MONO = (
+    "Menlo"
+    if sys.platform == "darwin"
+    else "Consolas"
+    if sys.platform == "win32"
+    else "DejaVu Sans Mono"
+)
 
 INLINE = re.compile(
     r"(?P<code>`[^`\n]+`)"
@@ -31,10 +37,26 @@ TABLE_SEP = re.compile(r"^:?-{2,}:?$")
 THINK = re.compile(r"<think>.*?</think>\s*", re.S)
 
 PALETTE = {
-    "light": {"text": "#0f172a", "muted": "#475569", "code_bg": "#f1f5f9", "code_fg": "#be123c",
-              "block_bg": "#f1f5f9", "link": "#1d4ed8", "rule": "#cbd5e1", "quote": "#475569"},
-    "dark": {"text": "#e2e8f0", "muted": "#94a3b8", "code_bg": "#0f172a", "code_fg": "#fda4af",
-             "block_bg": "#0f172a", "link": "#93c5fd", "rule": "#475569", "quote": "#94a3b8"},
+    "light": {
+        "text": "#0f172a",
+        "muted": "#475569",
+        "code_bg": "#f1f5f9",
+        "code_fg": "#be123c",
+        "block_bg": "#f1f5f9",
+        "link": "#1d4ed8",
+        "rule": "#cbd5e1",
+        "quote": "#475569",
+    },
+    "dark": {
+        "text": "#e2e8f0",
+        "muted": "#94a3b8",
+        "code_bg": "#0f172a",
+        "code_fg": "#fda4af",
+        "block_bg": "#0f172a",
+        "link": "#93c5fd",
+        "rule": "#475569",
+        "quote": "#94a3b8",
+    },
 }
 
 
@@ -67,26 +89,64 @@ class MarkdownView:
         c = PALETTE["dark" if dark else "light"]
         t, F = self.t, self.fonts
         t.configure(font=F["body"], foreground=c["text"])
-        t.tag_configure("body", font=F["body"], foreground=c["text"], spacing1=2, spacing3=2)
+        t.tag_configure(
+            "body", font=F["body"], foreground=c["text"], spacing1=2, spacing3=2
+        )
         t.tag_configure("bold", font=F["bold"])
         t.tag_configure("italic", font=F["italic"])
         t.tag_configure("bi", font=F["bi"])
-        t.tag_configure("code", font=F["code"], background=c["code_bg"], foreground=c["code_fg"])
-        t.tag_configure("codeblock", font=F["code"], background=c["block_bg"], foreground=c["text"],
-                        lmargin1=14, lmargin2=14, rmargin=14, wrap="none", spacing1=0, spacing3=0)
-        t.tag_configure("table", font=F["code"], foreground=c["text"], lmargin1=8, lmargin2=8, wrap="none")
-        t.tag_configure("tablehead", font=tkfont.Font(family=MONO, size=F["code"].actual()["size"], weight="bold"))
+        t.tag_configure(
+            "code", font=F["code"], background=c["code_bg"], foreground=c["code_fg"]
+        )
+        t.tag_configure(
+            "codeblock",
+            font=F["code"],
+            background=c["block_bg"],
+            foreground=c["text"],
+            lmargin1=14,
+            lmargin2=14,
+            rmargin=14,
+            wrap="none",
+            spacing1=0,
+            spacing3=0,
+        )
+        t.tag_configure(
+            "table",
+            font=F["code"],
+            foreground=c["text"],
+            lmargin1=8,
+            lmargin2=8,
+            wrap="none",
+        )
+        t.tag_configure(
+            "tablehead",
+            font=tkfont.Font(
+                family=MONO, size=F["code"].actual()["size"], weight="bold"
+            ),
+        )
         for lvl in ("h1", "h2", "h3"):
-            t.tag_configure(lvl, font=F[lvl], foreground=c["text"], spacing1=12, spacing3=6)
+            t.tag_configure(
+                lvl, font=F[lvl], foreground=c["text"], spacing1=12, spacing3=6
+            )
         for name, size in (("h4", "bold"), ("h5", "bold"), ("h6", "bold")):
-            t.tag_configure(name, font=F[size], foreground=c["text"], spacing1=8, spacing3=4)
-        t.tag_configure("quote", foreground=c["quote"], font=F["italic"], lmargin1=18, lmargin2=18)
+            t.tag_configure(
+                name, font=F[size], foreground=c["text"], spacing1=8, spacing3=4
+            )
+        t.tag_configure(
+            "quote", foreground=c["quote"], font=F["italic"], lmargin1=18, lmargin2=18
+        )
         t.tag_configure("rule", font=F["small"], foreground=c["rule"], justify="center")
         t.tag_configure("link", foreground=c["link"], underline=True)
         t.tag_configure("muted", foreground=c["muted"])
         for lvl in range(6):
             indent = 6 + lvl * 22
-            t.tag_configure(f"li{lvl}", lmargin1=indent, lmargin2=indent + 20, spacing1=1, spacing3=1)
+            t.tag_configure(
+                f"li{lvl}",
+                lmargin1=indent,
+                lmargin2=indent + 20,
+                spacing1=1,
+                spacing3=1,
+            )
         t.tag_raise("code")
         t.tag_raise("link")
 
@@ -154,7 +214,7 @@ class MarkdownView:
         pos = 0
         for m in INLINE.finditer(text):
             if m.start() > pos:
-                self.t.insert("end", text[pos:m.start()], base)
+                self.t.insert("end", text[pos : m.start()], base)
             kind, s = m.lastgroup, m.group()
             if kind == "code":
                 self.t.insert("end", s[1:-1], base + ("code",))
@@ -170,7 +230,9 @@ class MarkdownView:
                 self._links += 1
                 self.t.insert("end", label, base + ("link", tag))
                 self.t.tag_bind(tag, "<Button-1>", lambda e, u=url: webbrowser.open(u))
-                self.t.tag_bind(tag, "<Enter>", lambda e: self.t.configure(cursor="hand2"))
+                self.t.tag_bind(
+                    tag, "<Enter>", lambda e: self.t.configure(cursor="hand2")
+                )
                 self.t.tag_bind(tag, "<Leave>", lambda e: self.t.configure(cursor=""))
             pos = m.end()
         if pos < len(text):
@@ -190,6 +252,8 @@ class MarkdownView:
         widths = [max(len(r[c]) for r in rows) for c in range(n)]
         fmt = lambda r: "  ".join(cell.ljust(w) for cell, w in zip(r, widths)).rstrip()  # noqa: E731
         self.t.insert("end", fmt(rows[0]) + "\n", ("table", "tablehead"))
-        self.t.insert("end", "  ".join("─" * w for w in widths) + "\n", ("table", "muted"))
+        self.t.insert(
+            "end", "  ".join("─" * w for w in widths) + "\n", ("table", "muted")
+        )
         for r in rows[1:]:
             self.t.insert("end", fmt(r) + "\n", ("table",))
