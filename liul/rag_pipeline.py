@@ -23,7 +23,7 @@ LITELLM_BASE_URL = os.getenv(
 )
 QWEN_MODEL = os.getenv("QWEN_MODEL", "qwen4-9")
 
-SHARED = "Z:"
+SHARED = Path("Z:")
 
 
 def read_jsonl(data):
@@ -53,13 +53,13 @@ def search_vector_archives(prompt, number_of_chunks, litellm_client):
             f"Prompt embedding has {len(query_vector)} dimensions; "
             f"expected {EMBEDDING_DIMENSIONS}."
         )
-    query_vector = np.asarray(query_vector, dtype=np.float32).reshape(1, -1)
     matches = []
     index_metric = None
-    zip_paths = sorted(VECTORS_FOLDER.glob("*.*"))
+    zip_paths = sorted(SHARED.glob("*.*"))
+
 
     if not zip_paths:
-        raise FileNotFoundError(f"No ZIP archives found in {VECTORS_FOLDER}.")
+        raise FileNotFoundError(f"No ZIP archives found in {SHARED}.")
 
     for zip_path in zip_paths:
         zip_content = get_zip(zip_path)
@@ -85,6 +85,9 @@ def search_vector_archives(prompt, number_of_chunks, litellm_client):
             index_metric = vector_index.metric_type
         elif vector_index.metric_type != index_metric:
             raise ValueError("All FAISS indexes must use the same distance metric.")
+
+        query_vector = np.asarray(query_vector, dtype=np.float32).reshape(1, -1)
+    
 
         records_by_chunk = {int(record["chunk_index"]): record for record in records}
         result_count = min(number_of_chunks, vector_index.ntotal)
@@ -144,4 +147,5 @@ def answer(prompt, number_of_chunks=4):
 
 
 if __name__ == "__main__":
-    answer("What is the lowest sale and for which product?")
+    prompt = input(">>> ")
+    answer(prompt)
