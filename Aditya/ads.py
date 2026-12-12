@@ -1,9 +1,17 @@
 from .embedder import embed
 from .crypto import sign, hash, validate_signature
+import time
+
+embedding_queue = []
 
 def store_embeddings(filename):
+    global embedding_queue
     if validate_embeddings(filename):
         return
+    if filename in embedding_queue:
+        return
+    embedding_queue.append(filename)
+    time.sleep(5)
     with open(filename, "rb") as f:
         file_content = f.read()
 
@@ -22,6 +30,7 @@ def store_embeddings(filename):
 
     with open(f"{filename}:meta", "wb") as f:
         f.write(metadata)
+    embedding_queue.remove(filename)
 
 def validate_embeddings_err(filename):
     with open(f"{filename}:meta", "rb") as f:
