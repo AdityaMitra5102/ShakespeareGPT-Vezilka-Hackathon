@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500">
+  <rect width="960" height="500" rx="14" fill="#0f172a"/>
+  <rect width="960" height="40" rx="14" fill="#1e293b"/><rect y="26" width="960" height="14" fill="#1e293b"/>
+  <circle cx="26" cy="20" r="6" fill="#f87171"/><circle cx="46" cy="20" r="6" fill="#fbbf24"/><circle cx="66" cy="20" r="6" fill="#34d399"/>
+  <text x="480.0" y="25" text-anchor="middle" fill="#94a3b8" font-family="Menlo, monospace" font-size="13">amar — try_embed.py</text>
+  <g font-family="Menlo, Consolas, monospace" font-size="15">
+    <text x="28" y="70" fill="#34d399">$ python scripts/try_embed.py samples/*</text>
+<text x="28" y="96" fill="#e2e8f0"></text>
+<text x="28" y="122" fill="#fbbf24">=== deck.pptx ===</text>
+<text x="28" y="148" fill="#e2e8f0">source_type=presentation  chunks=2  dim=512</text>
+<text x="28" y="174" fill="#64748b">  #0 pptx {&#x27;slide&#x27;: 1}  &#x27;Embedding any file PDF, Word, Excel, PowerPoint…&#x27;</text>
+<text x="28" y="200" fill="#64748b">  #1 pptx {&#x27;slide&#x27;: 2}  &#x27;Results Metric | Value Vector size | 512&#x27;</text>
+<text x="28" y="226" fill="#fbbf24">=== invoice.png ===</text>
+<text x="28" y="252" fill="#e2e8f0">source_type=image  chunks=1  dim=512</text>
+<text x="28" y="278" fill="#64748b">  #0 paddleocr-v8 {}  &#x27;Invoice No. 4711 Customer: FINKI Skopje Total: 12,500 MKD&#x27;</text>
+<text x="28" y="304" fill="#fbbf24">=== sales.xlsx ===</text>
+<text x="28" y="330" fill="#e2e8f0">source_type=spreadsheet  chunks=3  dim=512</text>
+<text x="28" y="356" fill="#64748b">  #0 xlsx {&#x27;sheet&#x27;: &#x27;Sales&#x27;, &#x27;row_start&#x27;: 2, &#x27;row_end&#x27;: 56}  &#x27;Product | Region | …&#x27;</text>
+<text x="28" y="382" fill="#fbbf24">=== scanned.pdf ===</text>
+<text x="28" y="408" fill="#e2e8f0">source_type=pdf  chunks=1  dim=512</text>
+<text x="28" y="434" fill="#64748b">  #0 paddleocr-v8 {&#x27;page&#x27;: 1}  &#x27;Scanned contract Signed in Skopje, 12 December 2026&#x27;</text>
+  </g>
+  <text x="940" y="486" text-anchor="end" fill="#475569" font-family="Menlo, monospace" font-size="11">placeholder screenshot</text>
+</svg>

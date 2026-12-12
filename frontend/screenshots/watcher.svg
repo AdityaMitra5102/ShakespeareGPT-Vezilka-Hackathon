@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="422" viewBox="0 0 960 422">
+  <rect width="960" height="422" rx="14" fill="#0f172a"/>
+  <rect width="960" height="40" rx="14" fill="#1e293b"/><rect y="26" width="960" height="14" fill="#1e293b"/>
+  <circle cx="26" cy="20" r="6" fill="#f87171"/><circle cx="46" cy="20" r="6" fill="#fbbf24"/><circle cx="66" cy="20" r="6" fill="#34d399"/>
+  <text x="480.0" y="25" text-anchor="middle" fill="#94a3b8" font-family="Menlo, monospace" font-size="13">Aditya — watcher.py</text>
+  <g font-family="Menlo, Consolas, monospace" font-size="15">
+    <text x="28" y="70" fill="#34d399">$ python watcher.py shared_drive/</text>
+<text x="28" y="96" fill="#64748b">watching shared_drive/ …</text>
+<text x="28" y="122" fill="#e2e8f0"></text>
+<text x="28" y="148" fill="#7dd3fc">[created]  shared_drive/report.docx</text>
+<text x="28" y="174" fill="#e2e8f0">  embedded      1 chunk  -&gt; report.docx:vector</text>
+<text x="28" y="200" fill="#e2e8f0">  sha256        9c1c4228…e241694e</text>
+<text x="28" y="226" fill="#c4b5fd">  signed        ECDSA P-256  (cert: ShakespeareGPT)</text>
+<text x="28" y="252" fill="#34d399">  ✓ signature valid</text>
+<text x="28" y="278" fill="#e2e8f0"></text>
+<text x="28" y="304" fill="#7dd3fc">[modified] shared_drive/sales.xlsx</text>
+<text x="28" y="330" fill="#e2e8f0">  embedded      3 chunks -&gt; sales.xlsx:vector</text>
+<text x="28" y="356" fill="#34d399">  ✓ signature valid</text>
+  </g>
+  <text x="940" y="408" text-anchor="end" fill="#475569" font-family="Menlo, monospace" font-size="11">placeholder screenshot</text>
+</svg>

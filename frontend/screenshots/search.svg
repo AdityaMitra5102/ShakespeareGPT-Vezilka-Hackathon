@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="370" viewBox="0 0 960 370">
+  <rect width="960" height="370" rx="14" fill="#0f172a"/>
+  <rect width="960" height="40" rx="14" fill="#1e293b"/><rect y="26" width="960" height="14" fill="#1e293b"/>
+  <circle cx="26" cy="20" r="6" fill="#f87171"/><circle cx="46" cy="20" r="6" fill="#fbbf24"/><circle cx="66" cy="20" r="6" fill="#34d399"/>
+  <text x="480.0" y="25" text-anchor="middle" fill="#94a3b8" font-family="Menlo, monospace" font-size="13">rag_pipeline — ask</text>
+  <g font-family="Menlo, Consolas, monospace" font-size="15">
+    <text x="28" y="70" fill="#34d399">$ ask &quot;Кога е рокот за поднесување?&quot;</text>
+<text x="28" y="96" fill="#e2e8f0"></text>
+<text x="28" y="122" fill="#fbbf24">top matches</text>
+<text x="28" y="148" fill="#e2e8f0">  0.561  notes.zip#0    &#x27;Рокот за поднесување на решението е сабота во 22…&#x27;</text>
+<text x="28" y="174" fill="#64748b">  0.278  scanned.zip#0  &#x27;Scanned contract Signed in Skopje, 12 December 2026&#x27;</text>
+<text x="28" y="200" fill="#64748b">  0.262  deck.zip#0     &#x27;Embedding any file PDF, Word, Excel, PowerPoint…&#x27;</text>
+<text x="28" y="226" fill="#e2e8f0"></text>
+<text x="28" y="252" fill="#fbbf24">qwen4-9</text>
+<text x="28" y="278" fill="#e2e8f0">  Рокот за поднесување е сабота, 12 декември, во 22:00 часот.</text>
+<text x="28" y="304" fill="#64748b">  source: notes.txt (chunk 0)</text>
+  </g>
+  <text x="940" y="356" text-anchor="end" fill="#475569" font-family="Menlo, monospace" font-size="11">placeholder screenshot</text>
+</svg>
